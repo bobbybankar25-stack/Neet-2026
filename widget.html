@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="theme-color" content="#0e0f11"/>
+<title>NEET Widget</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{
+  width:100%;height:100%;
+  background:transparent;
+  font-family:'Geist',sans-serif;
+  overflow:hidden;
+}
+
+/* ── ROOT WIDGET CONTAINER ── */
+.widget{
+  width:100%;
+  min-height:100vh;
+  background:#0e0f11;
+  border-radius:24px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:0;
+  position:relative;
+}
+
+/* ── TOP HERO: COUNTDOWN ── */
+.hero{
+  background:linear-gradient(135deg,#1a1710 0%,#1c1a14 100%);
+  border-bottom:1px solid rgba(201,169,110,0.15);
+  padding:18px 18px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.hero-left{}
+.hero-label{
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:#c9a96e;
+  margin-bottom:4px;
+}
+.hero-days{
+  font-family:'Instrument Serif',serif;
+  font-size:54px;
+  line-height:1;
+  color:#c9a96e;
+  font-weight:400;
+}
+.hero-days.urgent{ color:#c0635a; }
+.hero-sub{
+  font-size:10px;
+  color:#8a8780;
+  margin-top:3px;
+}
+.hero-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:6px;
+}
+.streak-pill{
+  background:rgba(201,169,110,0.12);
+  border:1px solid rgba(201,169,110,0.25);
+  border-radius:20px;
+  padding:4px 11px;
+  font-family:'DM Mono',monospace;
+  font-size:12px;
+  color:#c9a96e;
+  font-weight:500;
+}
+.day-badge{
+  font-size:10px;
+  color:#8a8780;
+  font-family:'DM Mono',monospace;
+}
+.progress-bar-wrap{
+  height:3px;
+  background:rgba(255,255,255,0.07);
+  border-radius:99px;
+  overflow:hidden;
+  width:80px;
+}
+.progress-bar-fill{
+  height:100%;
+  background:#c9a96e;
+  border-radius:99px;
+  transition:width 0.5s ease;
+}
+
+/* ── TASKS SECTION ── */
+.tasks-section{
+  padding:12px 14px 6px;
+  flex:1;
+}
+.tasks-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.tasks-title{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:#8a8780;
+}
+.tasks-count{
+  font-family:'DM Mono',monospace;
+  font-size:13px;
+  font-weight:500;
+}
+.task-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:9px 10px;
+  border-radius:10px;
+  margin-bottom:6px;
+  cursor:pointer;
+  transition:all 0.15s;
+  border:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+  -webkit-user-select:none;
+  user-select:none;
+}
+.task-row.done{
+  background:rgba(90,158,111,0.07);
+  border-color:rgba(90,158,111,0.2);
+}
+.task-row:active{
+  transform:scale(0.98);
+  opacity:0.85;
+}
+.checkbox{
+  width:18px;height:18px;
+  border-radius:5px;
+  border:1.5px solid rgba(255,255,255,0.2);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:10px;
+  color:#fff;
+  transition:all 0.15s;
+}
+.checkbox.checked{
+  background:#5a9e6f;
+  border-color:#5a9e6f;
+}
+.task-info{flex:1;min-width:0;}
+.task-subject{
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  margin-bottom:1px;
+}
+.task-name{
+  font-size:11px;
+  color:#e8e6e1;
+  line-height:1.3;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.task-name.done-text{
+  color:#8a8780;
+  text-decoration:line-through;
+}
+
+/* ── BOTTOM EXTRA TASKS ── */
+.extra-tasks{
+  padding:0 14px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.mini-task{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,0.04);
+  background:rgba(255,255,255,0.015);
+  transition:all 0.15s;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.mini-task.done{
+  background:rgba(90,158,111,0.06);
+  border-color:rgba(90,158,111,0.15);
+}
+.mini-task:active{ transform:scale(0.98); }
+.mini-checkbox{
+  width:15px;height:15px;
+  border-radius:4px;
+  border:1.5px solid rgba(255,255,255,0.2);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:8px;
+  color:#fff;
+  transition:all 0.15s;
+}
+.mini-checkbox.checked{
+  background:#5a9e6f;
+  border-color:#5a9e6f;
+}
+.mini-label{
+  font-size:11px;
+  color:#8a8780;
+  flex:1;
+}
+.mini-label.done-text{
+  text-decoration:line-through;
+  color:#5a5a58;
+}
+
+/* ── OPEN APP BUTTON ── */
+.open-btn{
+  margin:0 14px 14px;
+  background:rgba(201,169,110,0.1);
+  border:1px solid rgba(201,169,110,0.2);
+  border-radius:10px;
+  padding:10px;
+  text-align:center;
+  cursor:pointer;
+  font-size:11px;
+  color:#c9a96e;
+  font-weight:600;
+  letter-spacing:0.04em;
+  text-decoration:none;
+  display:block;
+  transition:all 0.15s;
+}
+.open-btn:active{ opacity:0.75; }
+
+/* ── SYNC INDICATOR ── */
+.sync-dot{
+  position:absolute;
+  top:14px;right:14px; /* overridden inline */
+  width:6px;height:6px;
+  border-radius:50%;
+  background:#5a9e6f;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.sync-dot.syncing{ animation:blink 1s infinite; background:#c9a96e; }
+</style>
+</head>
+<body>
+<div class="widget" id="widget">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-label">NEET 2026 · June 21</div>
+      <div class="hero-days" id="days-num">--</div>
+      <div class="hero-sub">days remaining</div>
+      <div style="margin-top:8px;">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+        </div>
+        <div style="font-size:9px;color:#8a8780;margin-top:3px;" id="prog-label">-- of 37 days done</div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="streak-pill" id="streak-pill">🔥 0d</div>
+      <div class="day-badge" id="day-badge">Day -- / 37</div>
+      <div id="sync-dot" class="sync-dot"></div>
+    </div>
+  </div>
+
+  <!-- MAIN 3 SUBJECT TASKS -->
+  <div class="tasks-section">
+    <div class="tasks-header">
+      <div class="tasks-title">Today's Topics</div>
+      <div class="tasks-count" id="tasks-count" style="color:#c9a96e;">0/6</div>
+    </div>
+
+    <div class="task-row" id="row-bio" onclick="toggleTask('bio')">
+      <div class="checkbox" id="chk-bio"></div>
+      <div class="task-info">
+        <div class="task-subject" style="color:#5a9e6f;">🌿 Biology</div>
+        <div class="task-name" id="lbl-bio">Loading…</div>
+      </div>
+    </div>
+
+    <div class="task-row" id="row-chem" onclick="toggleTask('chem')">
+      <div class="checkbox" id="chk-chem"></div>
+      <div class="task-info">
+        <div class="task-subject" style="color:#c2853a;">⚗️ Chemistry</div>
+        <div class="task-name" id="lbl-chem">Loading…</div>
+      </div>
+    </div>
+
+    <div class="task-row" id="row-phys" onclick="toggleTask('phys')">
+      <div class="checkbox" id="chk-phys"></div>
+      <div class="task-info">
+        <div class="task-subject" style="color:#6b8cba;">⚡ Physics</div>
+        <div class="task-name" id="lbl-phys">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI TASKS: PYQ, NOTES, REVIEW -->
+  <div class="extra-tasks">
+    <div class="mini-task" id="row-pyq" onclick="toggleTask('pyq')">
+      <div class="mini-checkbox" id="chk-pyq"></div>
+      <div class="mini-label" id="lbl-pyq">Attempt 20 PYQs on today's topics</div>
+    </div>
+    <div class="mini-task" id="row-notes" onclick="toggleTask('notes')">
+      <div class="mini-checkbox" id="chk-notes"></div>
+      <div class="mini-label" id="lbl-notes">Write short notes / formula cards</div>
+    </div>
+    <div class="mini-task" id="row-review" onclick="toggleTask('review')">
+      <div class="mini-checkbox" id="chk-review"></div>
+      <div class="mini-label" id="lbl-review">Review yesterday's concepts (15 min)</div>
+    </div>
+  </div>
+
+  <!-- OPEN MAIN APP -->
+  <a class="open-btn" id="open-app-btn" href="./index.html" target="_blank">
+    ⊞ Open Full NEET App →
+  </a>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const EXAM_DATE = new Date("2026-06-21T10:00:00");
+const START_DATE = new Date("2026-05-15");
+
+const DAILY_PLAN = [
+  { day:1,  bio:"Cell Structure & Organelles",             chem:"Mole Concept & Stoichiometry",          phys:"Units, Dimensions & Motion" },
+  { day:2,  bio:"Cell Division — Mitosis & Meiosis",       chem:"Atomic Structure & Periodic Table",     phys:"Laws of Motion & NLM" },
+  { day:3,  bio:"Biomolecules — Carbohydrates & Proteins", chem:"Chemical Bonding & Hybridization",      phys:"Work, Energy & Power" },
+  { day:4,  bio:"Biomolecules — Lipids & Nucleic Acids",   chem:"States of Matter — Gases",              phys:"Centre of Mass & Rotational Motion" },
+  { day:5,  bio:"Human Digestion & Absorption",            chem:"Thermodynamics",                        phys:"Gravitation" },
+  { day:6,  bio:"Breathing & Gas Exchange",                chem:"Thermochemistry & Hess's Law",          phys:"Properties of Solids & Liquids" },
+  { day:7,  bio:"Blood Circulation & Cardiac Cycle",       chem:"Chemical Equilibrium & Le Chatelier",   phys:"Simple Harmonic Motion" },
+  { day:8,  bio:"Excretion — Kidney & Osmoregulation",     chem:"Ionic Equilibrium & pH",                phys:"Waves & Sound" },
+  { day:9,  bio:"Nervous System & Brain",                  chem:"Redox Reactions & Electrochemistry",    phys:"Thermal Properties" },
+  { day:10, bio:"Endocrine System & Hormones",             chem:"Chemical Kinetics & Rate Laws",         phys:"Kinetic Theory of Gases" },
+  { day:11, bio:"Locomotion & Muscular System",            chem:"p-Block: Group 15 & 16",                phys:"Oscillations" },
+  { day:12, bio:"Plant Physiology — Photosynthesis",       chem:"p-Block: Group 17 & 18 (Halogens)",    phys:"Ray Optics & Mirrors" },
+  { day:13, bio:"Plant Physiology — Respiration & Growth", chem:"d-Block & f-Block Elements",            phys:"Wave Optics & Interference" },
+  { day:14, bio:"Genetics — Mendel's Laws",                chem:"Coordination Compounds",                phys:"Current Electricity — Ohm's Law" },
+  { day:15, bio:"Genetics — Chromosomal Theory",           chem:"Organic Chemistry — GOC & IUPAC",      phys:"Current Electricity — Kirchhoff's Laws" },
+  { day:16, bio:"Molecular Basis — DNA",                   chem:"Hydrocarbons — Alkanes & Alkenes",      phys:"Magnetic Effects of Current" },
+  { day:17, bio:"Molecular Basis — Replication",           chem:"Hydrocarbons — Alkynes & Benzene",      phys:"Magnetism & Matter" },
+  { day:18, bio:"Human Reproduction — Male System",        chem:"Alcohols & Phenols",                    phys:"Electromagnetic Induction" },
+  { day:19, bio:"Human Reproduction — Female & Embryo",   chem:"Aldehydes & Ketones",                   phys:"Alternating Current" },
+  { day:20, bio:"Reproductive Health & Birth Control",     chem:"Carboxylic Acids & Derivatives",        phys:"Electromagnetic Waves" },
+  { day:21, bio:"Reproduction in Plants — Pollination",    chem:"Amines & Diazonium Salts",              phys:"Dual Nature of Matter" },
+  { day:22, bio:"Reproduction in Plants — Fertilisation",  chem:"Biomolecules (Organic)",                phys:"Atoms & Nuclei — Bohr Model" },
+  { day:23, bio:"Evolution — Origin of Life",              chem:"Polymers — Natural & Synthetic",        phys:"Atoms & Nuclei — Radioactivity" },
+  { day:24, bio:"Evolution — Natural Selection",           chem:"Chemistry in Everyday Life",            phys:"Semiconductors & Diodes" },
+  { day:25, bio:"Human Health — Diseases & Immunity",      chem:"Named Reactions Revision",              phys:"Transistors & Logic Gates" },
+  { day:26, bio:"Microbes in Human Welfare",               chem:"Organic Reaction Mechanisms",           phys:"Communication Systems" },
+  { day:27, bio:"Biotechnology — Principles & Processes",  chem:"Inorganic Chemistry Revision",          phys:"Full Physics Formula Revision" },
+  { day:28, bio:"Biotechnology — Applications",            chem:"Physical Chemistry Revision",           phys:"Numericals — Electrostatics" },
+  { day:29, bio:"Biodiversity & Conservation",             chem:"Full Chemistry PYQ Practice",           phys:"Modern Physics PYQ" },
+  { day:30, bio:"Ecology — Ecosystems & Nutrient Cycling", chem:"Balancing Equations Practice",          phys:"Optics Numericals" },
+  { day:31, bio:"FULL MOCK TEST #1",                       chem:"FULL MOCK TEST #1",                     phys:"FULL MOCK TEST #1" },
+  { day:32, bio:"Revise Biology Weak Areas",               chem:"Revise Chemistry Weak Areas",           phys:"Revise Physics Weak Areas" },
+  { day:33, bio:"FULL MOCK TEST #2",                       chem:"FULL MOCK TEST #2",                     phys:"FULL MOCK TEST #2" },
+  { day:34, bio:"Revise All Weak Areas",                   chem:"Revise All Weak Areas",                 phys:"Revise All Weak Areas" },
+  { day:35, bio:"FULL MOCK TEST #3",                       chem:"FULL MOCK TEST #3",                     phys:"FULL MOCK TEST #3" },
+  { day:36, bio:"Final Biology — Diagrams & NCERT",        chem:"Final Chemistry — Reactions",           phys:"Final Physics — Formula Sheet" },
+  { day:37, bio:"Light Revision Only",                     chem:"Stay Calm. Trust Your Prep.",           phys:"Sleep by 10 PM!" },
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getDaysLeft() {
+  return Math.max(0, Math.ceil((EXAM_DATE - new Date()) / 86400000));
+}
+function getCurrentDay() {
+  const diff = Math.floor((new Date() - START_DATE) / 86400000);
+  return Math.max(1, Math.min(37, diff + 1));
+}
+function getProgress() {
+  try { const s = localStorage.getItem("neet_progress"); return s ? JSON.parse(s) : {}; } catch { return {}; }
+}
+function setProgress(p) {
+  try { localStorage.setItem("neet_progress", JSON.stringify(p)); } catch {}
+}
+function getStreak() {
+  try { const s = localStorage.getItem("neet_streak"); return s ? JSON.parse(s) : 0; } catch { return 0; }
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const today = getCurrentDay();
+const plan  = DAILY_PLAN[today - 1];
+const KEYS  = ["bio","chem","phys","pyq","notes","review"];
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const daysLeft = getDaysLeft();
+  const progress = getProgress();
+  const streak   = getStreak();
+
+  // Hero
+  const daysEl = document.getElementById("days-num");
+  daysEl.textContent = daysLeft;
+  daysEl.className = "hero-days" + (daysLeft <= 7 ? " urgent" : "");
+
+  const doneDays = 37 - Math.min(daysLeft, 37);
+  const pct = Math.round((doneDays / 37) * 100);
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("prog-label").textContent = `${doneDays} of 37 days done`;
+  document.getElementById("streak-pill").textContent = `🔥 ${streak}d`;
+  document.getElementById("day-badge").textContent = `Day ${today} / 37`;
+
+  // Subject labels
+  document.getElementById("lbl-bio").textContent  = plan.bio;
+  document.getElementById("lbl-chem").textContent = plan.chem;
+  document.getElementById("lbl-phys").textContent = plan.phys;
+
+  // Task states
+  let done = 0;
+  KEYS.forEach(sub => {
+    const key   = `d${today}_${sub}`;
+    const ticked = !!progress[key];
+    if (ticked) done++;
+
+    const isMain = ["bio","chem","phys"].includes(sub);
+    const row  = document.getElementById("row-" + sub);
+    const chk  = document.getElementById("chk-" + sub);
+    const lbl  = document.getElementById("lbl-" + sub);
+
+    if (isMain) {
+      row.className  = "task-row"  + (ticked ? " done" : "");
+      chk.className  = "checkbox"  + (ticked ? " checked" : "");
+      chk.textContent = ticked ? "✓" : "";
+      lbl.className  = "task-name" + (ticked ? " done-text" : "");
+    } else {
+      row.className  = "mini-task"     + (ticked ? " done" : "");
+      chk.className  = "mini-checkbox" + (ticked ? " checked" : "");
+      chk.textContent = ticked ? "✓" : "";
+      lbl.className  = "mini-label"   + (ticked ? " done-text" : "");
+    }
+  });
+
+  // Count
+  const countEl = document.getElementById("tasks-count");
+  countEl.textContent = `${done}/6`;
+  countEl.style.color = done === 6 ? "#5a9e6f" : "#c9a96e";
+}
+
+// ── TOGGLE ────────────────────────────────────────────────────────────────────
+function toggleTask(sub) {
+  const dot = document.getElementById("sync-dot");
+  dot.className = "sync-dot syncing";
+
+  const progress = getProgress();
+  const key = `d${today}_${sub}`;
+  progress[key] = !progress[key];
+  setProgress(progress);
+  render();
+
+  setTimeout(() => { dot.className = "sync-dot"; }, 600);
+}
+
+// ── AUTO REFRESH every 60s (keeps countdown live) ─────────────────────────────
+render();
+setInterval(render, 60000);
+
+// ── STORAGE EVENT: syncs if main app is open in another tab ──────────────────
+window.addEventListener("storage", () => render());
+</script>
+</body>
+</html>

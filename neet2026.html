@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<meta name="theme-color" content="#0e0f11"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>NEET 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:10px;}
+input,textarea{outline:none;}
+input::placeholder,textarea::placeholder{color:#8a8780;}
+a{color:#c9a96e;text-decoration:none;}
+a:hover{text-decoration:underline;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.fade-up{animation:fadeUp 0.3s ease both;}
+body{background:#0e0f11;color:#e8e6e1;font-family:'Geist',sans-serif;min-height:100vh;margin:0;}
+#root{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- React + Babel (no build step) -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ─── EXAM DATE ────────────────────────────────────────────────────────────────
+const EXAM_DATE = new Date("2026-06-21T10:00:00");
+
+// ─── SUBJECTS ─────────────────────────────────────────────────────────────────
+const SUBJECTS = {
+  bio:  { name: "Biology",   emoji: "🌿", color: "#5a9e6f", bg: "rgba(90,158,111,0.1)",  marks: 360, questions: 90 },
+  chem: { name: "Chemistry", emoji: "⚗️",  color: "#c2853a", bg: "rgba(194,133,58,0.1)",  marks: 180, questions: 45 },
+  phys: { name: "Physics",   emoji: "⚡",  color: "#6b8cba", bg: "rgba(107,140,186,0.1)", marks: 180, questions: 45 },
+};
+
+// ─── DAILY PLAN ───────────────────────────────────────────────────────────────
+const DAILY_PLAN = [
+  { day: 1,  bio: "Cell Structure & Organelles",             chem: "Mole Concept & Stoichiometry",          phys: "Units, Dimensions & Motion" },
+  { day: 2,  bio: "Cell Division — Mitosis & Meiosis",       chem: "Atomic Structure & Periodic Table",     phys: "Laws of Motion & NLM" },
+  { day: 3,  bio: "Biomolecules — Carbohydrates & Proteins", chem: "Chemical Bonding & Hybridization",      phys: "Work, Energy & Power" },
+  { day: 4,  bio: "Biomolecules — Lipids & Nucleic Acids",   chem: "States of Matter — Gases",              phys: "Centre of Mass & Rotational Motion" },
+  { day: 5,  bio: "Human Digestion & Absorption",            chem: "Thermodynamics",                        phys: "Gravitation" },
+  { day: 6,  bio: "Breathing & Gas Exchange",                chem: "Thermochemistry & Hess's Law",          phys: "Properties of Solids & Liquids" },
+  { day: 7,  bio: "Blood Circulation & Cardiac Cycle",       chem: "Chemical Equilibrium & Le Chatelier",   phys: "Simple Harmonic Motion" },
+  { day: 8,  bio: "Excretion — Kidney & Osmoregulation",     chem: "Ionic Equilibrium & pH",                phys: "Waves & Sound" },
+  { day: 9,  bio: "Nervous System & Brain",                  chem: "Redox Reactions & Electrochemistry",    phys: "Thermal Properties" },
+  { day: 10, bio: "Endocrine System & Hormones",             chem: "Chemical Kinetics & Rate Laws",         phys: "Kinetic Theory of Gases" },
+  { day: 11, bio: "Locomotion & Muscular System",            chem: "p-Block: Group 15 & 16",                phys: "Oscillations" },
+  { day: 12, bio: "Plant Physiology — Photosynthesis",       chem: "p-Block: Group 17 & 18 (Halogens)",    phys: "Ray Optics & Mirrors" },
+  { day: 13, bio: "Plant Physiology — Respiration & Growth", chem: "d-Block & f-Block Elements",            phys: "Wave Optics & Interference" },
+  { day: 14, bio: "Genetics — Mendel's Laws",                chem: "Coordination Compounds",                phys: "Current Electricity — Ohm's Law" },
+  { day: 15, bio: "Genetics — Chromosomal Theory",           chem: "Organic Chemistry — GOC & IUPAC",      phys: "Current Electricity — Kirchhoff's Laws" },
+  { day: 16, bio: "Molecular Basis — DNA",                   chem: "Hydrocarbons — Alkanes & Alkenes",      phys: "Magnetic Effects of Current" },
+  { day: 17, bio: "Molecular Basis — Replication",           chem: "Hydrocarbons — Alkynes & Benzene",      phys: "Magnetism & Matter" },
+  { day: 18, bio: "Human Reproduction — Male System",        chem: "Alcohols & Phenols",                    phys: "Electromagnetic Induction" },
+  { day: 19, bio: "Human Reproduction — Female & Embryo",   chem: "Aldehydes & Ketones",                   phys: "Alternating Current" },
+  { day: 20, bio: "Reproductive Health & Birth Control",     chem: "Carboxylic Acids & Derivatives",        phys: "Electromagnetic Waves" },
+  { day: 21, bio: "Reproduction in Plants — Pollination",    chem: "Amines & Diazonium Salts",              phys: "Dual Nature of Matter" },
+  { day: 22, bio: "Reproduction in Plants — Fertilisation",  chem: "Biomolecules (Organic)",                phys: "Atoms & Nuclei — Bohr Model" },
+  { day: 23, bio: "Evolution — Origin of Life",              chem: "Polymers — Natural & Synthetic",        phys: "Atoms & Nuclei — Radioactivity" },
+  { day: 24, bio: "Evolution — Natural Selection",           chem: "Chemistry in Everyday Life",            phys: "Semiconductors & Diodes" },
+  { day: 25, bio: "Human Health — Diseases & Immunity",      chem: "Named Reactions Revision",              phys: "Transistors & Logic Gates" },
+  { day: 26, bio: "Microbes in Human Welfare",               chem: "Organic Reaction Mechanisms",           phys: "Communication Systems" },
+  { day: 27, bio: "Biotechnology — Principles & Processes",  chem: "Inorganic Chemistry Revision",          phys: "Full Physics Formula Revision" },
+  { day: 28, bio: "Biotechnology — Applications",            chem: "Physical Chemistry Revision",           phys: "Numericals — Electrostatics" },
+  { day: 29, bio: "Biodiversity & Conservation",             chem: "Full Chemistry PYQ Practice",           phys: "Modern Physics PYQ" },
+  { day: 30, bio: "Ecology — Ecosystems & Nutrient Cycling", chem: "Balancing Equations Practice",          phys: "Optics Numericals" },
+  { day: 31, bio: "FULL MOCK TEST #1",                       chem: "FULL MOCK TEST #1",                     phys: "FULL MOCK TEST #1" },
+  { day: 32, bio: "Revise Biology Weak Areas",               chem: "Revise Chemistry Weak Areas",           phys: "Revise Physics Weak Areas" },
+  { day: 33, bio: "FULL MOCK TEST #2",                       chem: "FULL MOCK TEST #2",                     phys: "FULL MOCK TEST #2" },
+  { day: 34, bio: "Revise All Weak Areas",                   chem: "Revise All Weak Areas",                 phys: "Revise All Weak Areas" },
+  { day: 35, bio: "FULL MOCK TEST #3",                       chem: "FULL MOCK TEST #3",                     phys: "FULL MOCK TEST #3" },
+  { day: 36, bio: "Final Biology — Diagrams & NCERT",        chem: "Final Chemistry — Reactions",           phys: "Final Physics — Formula Sheet" },
+  { day: 37, bio: "Light Revision Only",                     chem: "Stay Calm. Trust Your Prep.",           phys: "Sleep by 10 PM!" },
+];
+
+// ─── RESOURCES ────────────────────────────────────────────────────────────────
+const RESOURCES = {
+  "Cell Structure & Organelles":             { yt: [{ title: "Cell Structure – Vedantu NEET", url: "https://www.youtube.com/results?search_query=cell+structure+organelles+NEET+vedantu" }, { title: "Cell Biology – Unacademy NEET", url: "https://www.youtube.com/results?search_query=cell+biology+NEET+unacademy" }], pdf: [{ title: "NCERT Bio Ch-8 Notes", url: "https://ncert.nic.in/textbook/pdf/kebo108.pdf" }] },
+  "Cell Division — Mitosis & Meiosis":       { yt: [{ title: "Mitosis & Meiosis – Vedantu", url: "https://www.youtube.com/results?search_query=mitosis+meiosis+NEET+vedantu" }], pdf: [{ title: "NCERT Bio Ch-10", url: "https://ncert.nic.in/textbook/pdf/kebo110.pdf" }] },
+  "Biomolecules — Carbohydrates & Proteins": { yt: [{ title: "Biomolecules – Biomentors", url: "https://www.youtube.com/results?search_query=biomolecules+carbohydrates+proteins+NEET" }], pdf: [{ title: "NCERT Bio Ch-9", url: "https://ncert.nic.in/textbook/pdf/kebo109.pdf" }] },
+  "Human Digestion & Absorption":            { yt: [{ title: "Digestion – Vedantu NEET", url: "https://www.youtube.com/results?search_query=human+digestion+absorption+NEET" }], pdf: [{ title: "NCERT Bio Ch-16", url: "https://ncert.nic.in/textbook/pdf/lebo116.pdf" }] },
+  "Blood Circulation & Cardiac Cycle":       { yt: [{ title: "Heart & Circulation – Vedantu", url: "https://www.youtube.com/results?search_query=cardiac+cycle+NEET+biology" }], pdf: [{ title: "NCERT Bio Ch-18", url: "https://ncert.nic.in/textbook/pdf/lebo118.pdf" }] },
+  "Nervous System & Brain":                  { yt: [{ title: "Nervous System – Biomentors", url: "https://www.youtube.com/results?search_query=nervous+system+brain+NEET" }], pdf: [{ title: "NCERT Bio Ch-21", url: "https://ncert.nic.in/textbook/pdf/lebo121.pdf" }] },
+  "Plant Physiology — Photosynthesis":       { yt: [{ title: "Photosynthesis – Vedantu", url: "https://www.youtube.com/results?search_query=photosynthesis+NEET+vedantu" }], pdf: [{ title: "NCERT Bio Ch-13", url: "https://ncert.nic.in/textbook/pdf/kebo113.pdf" }] },
+  "Genetics — Mendel's Laws":               { yt: [{ title: "Mendelian Genetics – Vedantu", url: "https://www.youtube.com/results?search_query=mendel+genetics+NEET" }], pdf: [{ title: "NCERT Bio Ch-5", url: "https://ncert.nic.in/textbook/pdf/lebo105.pdf" }] },
+  "Molecular Basis — DNA":                   { yt: [{ title: "DNA Structure – Unacademy", url: "https://www.youtube.com/results?search_query=DNA+structure+molecular+biology+NEET" }], pdf: [{ title: "NCERT Bio Ch-6", url: "https://ncert.nic.in/textbook/pdf/lebo106.pdf" }] },
+  "Evolution — Origin of Life":              { yt: [{ title: "Evolution – Vedantu NEET", url: "https://www.youtube.com/results?search_query=evolution+origin+of+life+NEET" }], pdf: [{ title: "NCERT Bio Ch-7", url: "https://ncert.nic.in/textbook/pdf/lebo107.pdf" }] },
+  "Human Health — Diseases & Immunity":      { yt: [{ title: "Immunity & Disease – Biomentors", url: "https://www.youtube.com/results?search_query=human+health+immunity+NEET" }], pdf: [{ title: "NCERT Bio Ch-8", url: "https://ncert.nic.in/textbook/pdf/lebo108.pdf" }] },
+  "Biotechnology — Principles & Processes":  { yt: [{ title: "Biotechnology – Vedantu", url: "https://www.youtube.com/results?search_query=biotechnology+principles+NEET" }], pdf: [{ title: "NCERT Bio Ch-11", url: "https://ncert.nic.in/textbook/pdf/lebo111.pdf" }] },
+  "Mole Concept & Stoichiometry":            { yt: [{ title: "Mole Concept – JEE/NEET Wallah", url: "https://www.youtube.com/results?search_query=mole+concept+stoichiometry+NEET" }], pdf: [{ title: "NCERT Chem Ch-1", url: "https://ncert.nic.in/textbook/pdf/kech101.pdf" }] },
+  "Atomic Structure & Periodic Table":       { yt: [{ title: "Atomic Structure – Vedantu", url: "https://www.youtube.com/results?search_query=atomic+structure+periodic+table+NEET" }], pdf: [{ title: "NCERT Chem Ch-2", url: "https://ncert.nic.in/textbook/pdf/kech102.pdf" }] },
+  "Chemical Bonding & Hybridization":        { yt: [{ title: "Chemical Bonding – Unacademy", url: "https://www.youtube.com/results?search_query=chemical+bonding+hybridization+NEET" }], pdf: [{ title: "NCERT Chem Ch-4", url: "https://ncert.nic.in/textbook/pdf/kech104.pdf" }] },
+  "Thermodynamics":                          { yt: [{ title: "Thermodynamics – Vedantu NEET", url: "https://www.youtube.com/results?search_query=thermodynamics+NEET+chemistry" }], pdf: [{ title: "NCERT Chem Ch-6", url: "https://ncert.nic.in/textbook/pdf/kech106.pdf" }] },
+  "Chemical Equilibrium & Le Chatelier":     { yt: [{ title: "Chemical Equilibrium – Vedantu", url: "https://www.youtube.com/results?search_query=chemical+equilibrium+le+chatelier+NEET" }], pdf: [{ title: "NCERT Chem Ch-7", url: "https://ncert.nic.in/textbook/pdf/kech107.pdf" }] },
+  "Chemical Kinetics & Rate Laws":           { yt: [{ title: "Chemical Kinetics – PhysicsWallah", url: "https://www.youtube.com/results?search_query=chemical+kinetics+NEET" }], pdf: [{ title: "NCERT Chem Ch-3 (XII)", url: "https://ncert.nic.in/textbook/pdf/lech103.pdf" }] },
+  "Organic Chemistry — GOC & IUPAC":        { yt: [{ title: "GOC – Vedantu NEET", url: "https://www.youtube.com/results?search_query=general+organic+chemistry+NEET" }], pdf: [{ title: "NCERT Chem Ch-12", url: "https://ncert.nic.in/textbook/pdf/kech112.pdf" }] },
+  "Hydrocarbons — Alkanes & Alkenes":        { yt: [{ title: "Hydrocarbons – Unacademy", url: "https://www.youtube.com/results?search_query=hydrocarbons+alkanes+alkenes+NEET" }], pdf: [{ title: "NCERT Chem Ch-13", url: "https://ncert.nic.in/textbook/pdf/kech113.pdf" }] },
+  "Aldehydes & Ketones":                     { yt: [{ title: "Aldehydes Ketones – Vedantu", url: "https://www.youtube.com/results?search_query=aldehydes+ketones+NEET" }], pdf: [{ title: "NCERT Chem Ch-12 (XII)", url: "https://ncert.nic.in/textbook/pdf/lech112.pdf" }] },
+  "Coordination Compounds":                  { yt: [{ title: "Coordination Compounds – Vedantu", url: "https://www.youtube.com/results?search_query=coordination+compounds+NEET" }], pdf: [{ title: "NCERT Chem Ch-9 (XII)", url: "https://ncert.nic.in/textbook/pdf/lech109.pdf" }] },
+  "Units, Dimensions & Motion":              { yt: [{ title: "Units & Dimensions – Vedantu", url: "https://www.youtube.com/results?search_query=units+dimensions+motion+NEET+physics" }], pdf: [{ title: "NCERT Phy Ch-1", url: "https://ncert.nic.in/textbook/pdf/keph101.pdf" }] },
+  "Laws of Motion & NLM":                    { yt: [{ title: "Newton's Laws – Vedantu NEET", url: "https://www.youtube.com/results?search_query=laws+of+motion+NLM+NEET" }], pdf: [{ title: "NCERT Phy Ch-5", url: "https://ncert.nic.in/textbook/pdf/keph105.pdf" }] },
+  "Work, Energy & Power":                    { yt: [{ title: "Work Energy Power – Unacademy", url: "https://www.youtube.com/results?search_query=work+energy+power+NEET+physics" }], pdf: [{ title: "NCERT Phy Ch-6", url: "https://ncert.nic.in/textbook/pdf/keph106.pdf" }] },
+  "Gravitation":                             { yt: [{ title: "Gravitation – Vedantu NEET", url: "https://www.youtube.com/results?search_query=gravitation+NEET+physics" }], pdf: [{ title: "NCERT Phy Ch-8", url: "https://ncert.nic.in/textbook/pdf/keph108.pdf" }] },
+  "Simple Harmonic Motion":                  { yt: [{ title: "SHM – PhysicsWallah", url: "https://www.youtube.com/results?search_query=simple+harmonic+motion+NEET" }], pdf: [{ title: "NCERT Phy Ch-14", url: "https://ncert.nic.in/textbook/pdf/keph114.pdf" }] },
+  "Ray Optics & Mirrors":                    { yt: [{ title: "Ray Optics – Vedantu NEET", url: "https://www.youtube.com/results?search_query=ray+optics+mirrors+NEET" }], pdf: [{ title: "NCERT Phy Ch-9 (XII)", url: "https://ncert.nic.in/textbook/pdf/leph109.pdf" }] },
+  "Current Electricity — Ohm's Law":         { yt: [{ title: "Current Electricity – Vedantu", url: "https://www.youtube.com/results?search_query=current+electricity+ohm+law+NEET" }], pdf: [{ title: "NCERT Phy Ch-3 (XII)", url: "https://ncert.nic.in/textbook/pdf/leph103.pdf" }] },
+  "Electromagnetic Induction":               { yt: [{ title: "EMI – Vedantu NEET", url: "https://www.youtube.com/results?search_query=electromagnetic+induction+NEET" }], pdf: [{ title: "NCERT Phy Ch-6 (XII)", url: "https://ncert.nic.in/textbook/pdf/leph106.pdf" }] },
+  "Atoms & Nuclei — Bohr Model":             { yt: [{ title: "Atoms Nuclei – Vedantu", url: "https://www.youtube.com/results?search_query=atoms+nuclei+bohr+model+NEET" }], pdf: [{ title: "NCERT Phy Ch-12 (XII)", url: "https://ncert.nic.in/textbook/pdf/leph112.pdf" }] },
+  "Semiconductors & Diodes":                 { yt: [{ title: "Semiconductors – Unacademy NEET", url: "https://www.youtube.com/results?search_query=semiconductors+diodes+NEET" }], pdf: [{ title: "NCERT Phy Ch-14 (XII)", url: "https://ncert.nic.in/textbook/pdf/leph114.pdf" }] },
+};
+
+const GENERAL_RESOURCES = {
+  yt: [
+    { title: "Vedantu NEET Channel",    url: "https://www.youtube.com/@VedantuNEET" },
+    { title: "Biomentors Online",        url: "https://www.youtube.com/@BiomentorsOnline" },
+    { title: "PhysicsWallah – NEET",     url: "https://www.youtube.com/@PhysicsWallah" },
+    { title: "Unacademy NEET",           url: "https://www.youtube.com/@UnacademyNEET" },
+    { title: "NEET Wallah (PW)",         url: "https://www.youtube.com/@NEETWallahPW" },
+    { title: "Khan Academy Biology",     url: "https://www.youtube.com/@khanacademy" },
+  ],
+  pdf: [
+    { title: "NCERT Class 11 Biology",   url: "https://ncert.nic.in/textbook.php?kebo1=0-22" },
+    { title: "NCERT Class 12 Biology",   url: "https://ncert.nic.in/textbook.php?lebo1=0-16" },
+    { title: "NCERT Class 11 Chemistry", url: "https://ncert.nic.in/textbook.php?kech1=0-14" },
+    { title: "NCERT Class 12 Chemistry", url: "https://ncert.nic.in/textbook.php?lech1=0-16" },
+    { title: "NCERT Class 11 Physics",   url: "https://ncert.nic.in/textbook.php?keph1=0-15" },
+    { title: "NCERT Class 12 Physics",   url: "https://ncert.nic.in/textbook.php?leph1=0-15" },
+    { title: "NEET PYQ 2023 PDF",        url: "https://www.nta.ac.in/Download/ExamPaper/ExamPaper.aspx" },
+    { title: "Allen NEET Study Material",url: "https://www.allen.ac.in/apps/student-zone/download.aspx" },
+  ],
+};
+
+const MOTIVATIONAL_QUOTES = [
+  "The secret of getting ahead is getting started.",
+  "Don't watch the clock; do what it does. Keep going.",
+  "Success is the sum of small efforts repeated day in and day out.",
+  "You don't have to be great to start, but you have to start to be great.",
+  "Every expert was once a beginner. You're exactly where you need to be.",
+  "NEET is a marathon. Pace yourself and trust the process.",
+  "One page of NCERT today is one step closer to MBBS.",
+  "Discipline is choosing between what you want now and what you want most.",
+];
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function getDaysLeft() {
+  return Math.max(0, Math.ceil((EXAM_DATE - new Date()) / 86400000));
+}
+function getCurrentDay() {
+  const diff = Math.floor((new Date() - new Date("2026-05-15")) / 86400000);
+  return Math.max(1, Math.min(37, diff + 1));
+}
+function useLocalStorage(key, def) {
+  const [val, setVal] = useState(() => {
+    try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : def; } catch { return def; }
+  });
+  const set = useCallback(fn => {
+    setVal(prev => {
+      const next = typeof fn === "function" ? fn(prev) : fn;
+      try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, [key]);
+  return [val, set];
+}
+function todayStr() { return new Date().toDateString(); }
+
+// ─── DESIGN TOKENS ────────────────────────────────────────────────────────────
+const T = {
+  bg:       "#0e0f11",
+  surface:  "#16181c",
+  border:   "rgba(255,255,255,0.07)",
+  borderHi: "rgba(255,255,255,0.14)",
+  text:     "#e8e6e1",
+  muted:    "#8a8780",
+  accent:   "#c9a96e",
+  accentBg: "rgba(201,169,110,0.1)",
+  danger:   "#c0635a",
+  success:  "#5a9e6f",
+  info:     "#6b8cba",
+};
+
+const card = (extra = {}) => ({
+  background: T.surface,
+  borderRadius: 14,
+  border: `1px solid ${T.border}`,
+  padding: 18,
+  ...extra,
+});
+const btn = (variant = "ghost", extra = {}) => ({
+  border: "none",
+  borderRadius: 10,
+  cursor: "pointer",
+  fontFamily: "'Geist', sans-serif",
+  fontWeight: 500,
+  fontSize: 13,
+  padding: "9px 16px",
+  transition: "all 0.15s",
+  ...(variant === "primary"  ? { background: T.accent, color: "#0e0f11" } :
+      variant === "success"  ? { background: T.success, color: "#fff" } :
+      variant === "danger"   ? { background: T.danger, color: "#fff" } :
+      variant === "outline"  ? { background: "transparent", border: `1px solid ${T.borderHi}`, color: T.muted } :
+                               { background: "rgba(255,255,255,0.06)", color: T.text }),
+  ...extra,
+});
+const lbl = (color = T.muted, extra = {}) => ({
+  fontSize: 10,
+  fontWeight: 600,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  color,
+  ...extra,
+});
+
+// ─── COMPONENTS ───────────────────────────────────────────────────────────────
+function SectionHeader({ title, sub }) {
+  return (
+    <div style={{ marginBottom: 4 }}>
+      <div style={{ fontFamily: "'Instrument Serif', serif", fontSize: 22, color: T.text, fontWeight: 400 }}>{title}</div>
+      {sub && <div style={{ fontSize: 12, color: T.muted, marginTop: 2 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function Bar({ pct, color = T.accent, h = 5 }) {
+  return (
+    <div style={{ background: "rgba(255,255,255,0.07)", borderRadius: 99, height: h, overflow: "hidden" }}>
+      <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 99, transition: "width 0.5s ease" }} />
+    </div>
+  );
+}
+
+// ═══ DASHBOARD ═══════════════════════════════════════════════════════════════
+function Dashboard({ progress, streak }) {
+  const daysLeft = getDaysLeft();
+  const today    = getCurrentDay();
+  const plan     = DAILY_PLAN[today - 1];
+  const phase    = today <= 12 ? 1 : today <= 24 ? 2 : today <= 30 ? 3 : 4;
+  const phaseLabel = ["Foundation Phase","High Weightage Phase","Remaining Topics","Mock Test Phase"][phase - 1];
+  const todayKeys  = ["bio","chem","phys","pyq","notes","review"].map(k => `d${today}_${k}`);
+  const todayDone  = todayKeys.filter(k => progress[k]).length;
+  const allPastKeys = Array.from({ length: today }, (_, i) =>
+    ["bio","chem","phys","pyq","notes","review"].map(k => `d${i+1}_${k}`)
+  ).flat();
+  const overallPct = allPastKeys.length > 0 ? Math.round(allPastKeys.filter(k => progress[k]).length / allPastKeys.length * 100) : 0;
+  const quote = MOTIVATIONAL_QUOTES[today % MOTIVATIONAL_QUOTES.length];
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <div style={{ ...card(), background:"linear-gradient(135deg,#1a1710,#1c1a14)", border:`1px solid rgba(201,169,110,0.2)`, textAlign:"center", padding:"28px 20px" }}>
+        <div style={lbl(T.accent, { marginBottom:8 })}>NEET 2026 · June 21</div>
+        <div style={{ fontFamily:"'Instrument Serif', serif", fontSize:72, fontWeight:400, color: daysLeft <= 7 ? T.danger : T.accent, lineHeight:1 }}>{daysLeft}</div>
+        <div style={{ fontSize:13, color:T.muted, marginTop:4 }}>days remaining</div>
+        <div style={{ marginTop:16 }}>
+          <Bar pct={Math.round(((37 - Math.min(daysLeft,37))/37)*100)} color={T.accent} h={3} />
+          <div style={{ fontSize:11, color:T.muted, marginTop:6 }}>{37 - Math.min(daysLeft,37)} of 37 study days done</div>
+        </div>
+      </div>
+
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+        {[
+          { label:"Today's Tasks", val:`${todayDone}/6`, color: todayDone===6 ? T.success : T.accent },
+          { label:"Streak",        val:`${streak} days 🔥`, color: T.accent },
+          { label:"Overall Done",  val:`${overallPct}%`,    color: T.info },
+          { label:"Study Day",     val:`${today} / 37`,     color: T.muted },
+        ].map((s,i) => (
+          <div key={i} style={card({ padding:"14px 16px", border:`1px solid ${s.color}22` })}>
+            <div style={lbl(s.color, { marginBottom:6 })}>{s.label}</div>
+            <div style={{ fontFamily:"'DM Mono', monospace", fontSize:20, color:s.color, fontWeight:500 }}>{s.val}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={card()}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:14 }}>
+          <div>
+            <div style={{ fontSize:15, fontWeight:600, color:T.text }}>Day {today} — Today's Syllabus</div>
+            <div style={{ fontSize:11, color:T.accent, marginTop:2 }}>Phase {phase}: {phaseLabel}</div>
+          </div>
+          <div style={{ fontFamily:"'DM Mono', monospace", fontSize:18, color: todayDone===6 ? T.success : T.text }}>{todayDone}/6</div>
+        </div>
+        {Object.entries(SUBJECTS).map(([k,v]) => (
+          <div key={k} style={{ display:"flex", gap:10, alignItems:"flex-start", marginBottom:10 }}>
+            <div style={{ fontSize:13, width:20, flexShrink:0, marginTop:1 }}>{v.emoji}</div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:12, color:T.muted, marginBottom:1 }}>{v.name}</div>
+              <div style={{ fontSize:13, color: progress[`d${today}_${k}`] ? T.muted : T.text,
+                textDecoration: progress[`d${today}_${k}`] ? "line-through" : "none" }}>{plan[k]}</div>
+            </div>
+            <div style={{ fontSize:13, color: progress[`d${today}_${k}`] ? T.success : "transparent" }}>✓</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={card()}>
+        <div style={lbl(T.muted, { marginBottom:12 })}>Mark Distribution</div>
+        {Object.entries(SUBJECTS).map(([k,v]) => (
+          <div key={k} style={{ marginBottom:12 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
+              <span style={{ fontSize:12, color:v.color }}>{v.emoji} {v.name}</span>
+              <span style={{ fontSize:11, color:T.muted, fontFamily:"'DM Mono', monospace" }}>{v.marks} marks · {v.questions} Qs</span>
+            </div>
+            <Bar pct={(v.marks/720)*100} color={v.color} />
+          </div>
+        ))}
+      </div>
+
+      <div style={{ ...card(), border:`1px solid rgba(201,169,110,0.15)`, background:"#15140f" }}>
+        <div style={lbl(T.accent, { marginBottom:8 })}>Today's thought</div>
+        <div style={{ fontFamily:"'Instrument Serif', serif", fontSize:16, color:T.text, fontStyle:"italic", lineHeight:1.7 }}>"{quote}"</div>
+      </div>
+    </div>
+  );
+}
+
+// ═══ DAILY PLANNER ═══════════════════════════════════════════════════════════
+function DailyPlanner({ progress, setProgress }) {
+  const today = getCurrentDay();
+  const [sel, setSel] = useState(today);
+  const [showRes, setShowRes] = useState(null);
+  const plan     = DAILY_PLAN[sel - 1];
+  const daysLeft = getDaysLeft();
+
+  const tasks = [
+    { key:`d${sel}_bio`,    label:plan.bio,                               sub:"bio" },
+    { key:`d${sel}_chem`,   label:plan.chem,                              sub:"chem" },
+    { key:`d${sel}_phys`,   label:plan.phys,                              sub:"phys" },
+    { key:`d${sel}_pyq`,    label:"Attempt 20 PYQs on today's topics",    sub:"all" },
+    { key:`d${sel}_notes`,  label:"Write short notes / formula cards",    sub:"all" },
+    { key:`d${sel}_review`, label:"Review yesterday's concepts (15 min)", sub:"all" },
+  ];
+  const done = tasks.filter(t => progress[t.key]).length;
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+        <SectionHeader title="Study Planner" sub={`${daysLeft} days to exam`} />
+        <div style={{ fontFamily:"'DM Mono', monospace", fontSize:20, color: done===tasks.length ? T.success : T.accent }}>{done}/{tasks.length}</div>
+      </div>
+      <Bar pct={(done/tasks.length)*100} color={done===tasks.length ? T.success : T.accent} h={4} />
+
+      <div style={{ overflowX:"auto", paddingBottom:4 }}>
+        <div style={{ display:"flex", gap:5, width:"max-content" }}>
+          {DAILY_PLAN.map(d => {
+            const dk = ["bio","chem","phys","pyq","notes","review"].map(k=>`d${d.day}_${k}`);
+            const dc = dk.filter(k=>progress[k]).length;
+            const isToday = d.day===today;
+            const isSel   = d.day===sel;
+            return (
+              <button key={d.day} onClick={()=>setSel(d.day)} style={{
+                width:34, height:34, borderRadius:8, border:"none", cursor:"pointer",
+                fontSize:11, fontWeight:600, fontFamily:"'DM Mono', monospace",
+                background: isSel ? T.accent : dc===6 ? "rgba(90,158,111,0.15)" : isToday ? "rgba(201,169,110,0.12)" : "rgba(255,255,255,0.05)",
+                color: isSel ? "#0e0f11" : dc===6 ? T.success : isToday ? T.accent : T.muted,
+                outline: isToday && !isSel ? `1px solid rgba(201,169,110,0.3)` : "none",
+                position:"relative",
+              }}>
+                {d.day}
+                {dc===6 && <span style={{ position:"absolute", top:-2, right:-2, fontSize:7, background:T.success, color:"#fff", borderRadius:"50%", width:10, height:10, display:"flex", alignItems:"center", justifyContent:"center" }}>✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ fontSize:12, color:T.accent, fontWeight:600 }}>
+        Day {sel}{sel===today ? " · Today" : ""} — {["","Foundation","High Weightage","Remaining","Mock Tests"][sel<=12?1:sel<=24?2:sel<=30?3:4]} Phase
+      </div>
+
+      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+        {tasks.map(task => {
+          const res = task.sub !== "all" ? RESOURCES[task.label] : null;
+          return (
+            <div key={task.key}>
+              <div onClick={()=>{ setProgress(p=>({...p,[task.key]:!p[task.key]})); }}
+                style={{
+                  display:"flex", alignItems:"center", gap:12, padding:"13px 14px",
+                  borderRadius:11, cursor:"pointer",
+                  background: progress[task.key] ? "rgba(90,158,111,0.08)" : "rgba(255,255,255,0.03)",
+                  border:`1px solid ${progress[task.key] ? "rgba(90,158,111,0.25)" : T.border}`,
+                  transition:"all 0.15s",
+                }}>
+                <div style={{
+                  width:20, height:20, borderRadius:6, flexShrink:0, fontSize:11,
+                  border:`1.5px solid ${progress[task.key] ? T.success : "rgba(255,255,255,0.2)"}`,
+                  background: progress[task.key] ? T.success : "transparent",
+                  display:"flex", alignItems:"center", justifyContent:"center", color:"#fff",
+                }}>{progress[task.key] ? "✓" : ""}</div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, color: progress[task.key] ? T.muted : T.text,
+                    textDecoration: progress[task.key] ? "line-through" : "none", lineHeight:1.4 }}>{task.label}</div>
+                  {task.sub !== "all" && <div style={{ fontSize:11, color:SUBJECTS[task.sub].color, marginTop:2 }}>{SUBJECTS[task.sub].emoji} {SUBJECTS[task.sub].name}</div>}
+                </div>
+                {res && (
+                  <button onClick={e=>{ e.stopPropagation(); setShowRes(showRes===task.label ? null : task.label); }}
+                    style={{ ...btn("ghost", { padding:"4px 8px", fontSize:11, borderRadius:7, color:T.accent, background:"rgba(201,169,110,0.1)" }) }}>
+                    {showRes===task.label ? "▲" : "▼"} Res
+                  </button>
+                )}
+              </div>
+              {showRes===task.label && res && (
+                <div style={{ background:"#111213", border:`1px solid ${T.border}`, borderRadius:"0 0 11px 11px", padding:12, marginTop:-1 }}>
+                  {res.yt.length > 0 && (
+                    <div style={{ marginBottom:8 }}>
+                      <div style={lbl("rgba(255,80,80,0.7)", { marginBottom:6 })}>▶ YouTube</div>
+                      {res.yt.map((v,i) => (
+                        <a key={i} href={v.url} target="_blank" rel="noopener noreferrer"
+                          style={{ display:"block", fontSize:12, color:T.text, padding:"5px 0", borderBottom:`1px solid ${T.border}` }}>
+                          🎬 {v.title} ↗
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {res.pdf.length > 0 && (
+                    <div>
+                      <div style={lbl("rgba(107,140,186,0.7)", { marginBottom:6 })}>📄 NCERT / Notes</div>
+                      {res.pdf.map((p,i) => (
+                        <a key={i} href={p.url} target="_blank" rel="noopener noreferrer"
+                          style={{ display:"block", fontSize:12, color:T.text, padding:"5px 0" }}>
+                          📘 {p.title} ↗
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ═══ RESOURCES ═══════════════════════════════════════════════════════════════
+function Resources() {
+  const [tab, setTab] = useState("yt");
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <SectionHeader title="Study Resources" sub="YouTube channels · NCERT PDFs · Study material" />
+      <div style={{ display:"flex", gap:8 }}>
+        {[["yt","▶ YouTube"],["pdf","📄 PDFs & Notes"]].map(([k,l]) => (
+          <button key={k} onClick={()=>setTab(k)} style={{ ...btn(tab===k ? "primary" : "outline", { flex:1 }) }}>{l}</button>
+        ))}
+      </div>
+      {tab === "yt" && (
+        <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={lbl(T.muted, { marginBottom:4 })}>Top NEET YouTube Channels</div>
+          {GENERAL_RESOURCES.yt.map((v,i) => (
+            <a key={i} href={v.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration:"none" }}>
+              <div style={{ ...card({ padding:"14px 16px", display:"flex", alignItems:"center", gap:12 }) }}>
+                <div style={{ width:36, height:36, borderRadius:8, background:"rgba(255,80,80,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16 }}>▶</div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, color:T.text, fontWeight:500 }}>{v.title}</div>
+                  <div style={{ fontSize:11, color:T.muted, marginTop:1 }}>YouTube Channel ↗</div>
+                </div>
+              </div>
+            </a>
+          ))}
+          <div style={{ ...card({ marginTop:4, background:"#111213", border:`1px solid rgba(255,80,80,0.1)` }) }}>
+            <div style={lbl("rgba(255,80,80,0.6)", { marginBottom:6 })}>Pro Tip</div>
+            <div style={{ fontSize:12, color:T.muted, lineHeight:1.7 }}>
+              For each day's topic, go to the Planner tab → tap "Res" on any subject task to get direct search links for that exact chapter.
+            </div>
+          </div>
+        </div>
+      )}
+      {tab === "pdf" && (
+        <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={lbl(T.muted, { marginBottom:4 })}>NCERT Textbooks & Study Material</div>
+          {GENERAL_RESOURCES.pdf.map((p,i) => (
+            <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration:"none" }}>
+              <div style={{ ...card({ padding:"14px 16px", display:"flex", alignItems:"center", gap:12 }) }}>
+                <div style={{ width:36, height:36, borderRadius:8, background:"rgba(107,140,186,0.1)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:16 }}>📘</div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, color:T.text, fontWeight:500 }}>{p.title}</div>
+                  <div style={{ fontSize:11, color:T.muted, marginTop:1 }}>Open PDF ↗</div>
+                </div>
+              </div>
+            </a>
+          ))}
+          <div style={{ ...card({ marginTop:4, background:"#111213", border:`1px solid rgba(107,140,186,0.1)` }) }}>
+            <div style={lbl(T.info, { marginBottom:6 })}>NCERT is your Bible</div>
+            <div style={{ fontSize:12, color:T.muted, lineHeight:1.7 }}>
+              90% of NEET questions are directly from NCERT. Read Biology NCERT line-by-line. Do not skip diagrams. Every bold word is a potential question.
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══ REMINDERS ═══════════════════════════════════════════════════════════════
+function Reminders() {
+  const [reminders, setReminders] = useLocalStorage("neet_reminders", [
+    { id:1, label:"Morning Study Session", time:"06:30", days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], active:true },
+    { id:2, label:"PYQ Practice",          time:"11:00", days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], active:true },
+    { id:3, label:"Evening Revision",      time:"18:00", days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], active:true },
+    { id:4, label:"Night Notes Review",    time:"21:30", days:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], active:false },
+  ]);
+  const [adding, setAdding] = useState(false);
+  const [newLabel, setNewLabel] = useState("");
+  const [newTime, setNewTime]   = useState("08:00");
+  const [perm, setPerm] = useState(null);
+  const ALL_DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+  useEffect(() => {
+    if ("Notification" in window) setPerm(Notification.permission);
+  }, []);
+
+  const requestPerm = async () => {
+    if ("Notification" in window) { const r = await Notification.requestPermission(); setPerm(r); }
+  };
+
+  const toggle = (id) => setReminders(rs => rs.map(r => r.id===id ? {...r, active:!r.active} : r));
+  const remove = (id) => setReminders(rs => rs.filter(r => r.id!==id));
+  const add    = () => {
+    if (!newLabel.trim()) return;
+    setReminders(rs => [...rs, { id:Date.now(), label:newLabel.trim(), time:newTime, days:ALL_DAYS, active:true }]);
+    setNewLabel(""); setNewTime("08:00"); setAdding(false);
+  };
+
+  useEffect(() => {
+    if (perm !== "granted") return;
+    const timers = [];
+    reminders.filter(r=>r.active).forEach(r => {
+      const [h,m] = r.time.split(":").map(Number);
+      const now = new Date(); const fire = new Date();
+      fire.setHours(h, m, 0, 0);
+      if (fire <= now) fire.setDate(fire.getDate()+1);
+      const t = setTimeout(() => { new Notification("NEET Study Reminder", { body: r.label }); }, fire - now);
+      timers.push(t);
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [reminders, perm]);
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <SectionHeader title="Reminders" sub="Daily study alarms & notifications" />
+      {perm !== "granted" && (
+        <div style={{ ...card({ background:"rgba(201,169,110,0.07)", border:`1px solid rgba(201,169,110,0.2)`, display:"flex", alignItems:"center", gap:12 }) }}>
+          <div style={{ flex:1 }}>
+            <div style={{ fontSize:13, color:T.text, fontWeight:500 }}>Enable Notifications</div>
+            <div style={{ fontSize:11, color:T.muted, marginTop:2 }}>Allow browser notifications to receive study reminders.</div>
+          </div>
+          <button onClick={requestPerm} style={btn("primary", { padding:"8px 14px", fontSize:12 })}>Enable</button>
+        </div>
+      )}
+      {perm === "granted" && (
+        <div style={{ ...card({ background:"rgba(90,158,111,0.07)", border:`1px solid rgba(90,158,111,0.2)` }), fontSize:12, color:T.success }}>
+          ✓ Notifications are active. Reminders will fire at the scheduled times.
+        </div>
+      )}
+      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+        {reminders.map(r => (
+          <div key={r.id} style={{ ...card({ padding:"14px 16px" }), opacity: r.active ? 1 : 0.5 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+              <div style={{ fontSize:13, color:T.text, fontWeight:500 }}>{r.label}</div>
+              <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                <button onClick={()=>toggle(r.id)} style={{
+                  width:36, height:20, borderRadius:10, border:"none", cursor:"pointer",
+                  background: r.active ? T.success : "rgba(255,255,255,0.1)", position:"relative", transition:"all 0.2s",
+                }}>
+                  <div style={{ position:"absolute", top:2, left: r.active ? 18 : 2, width:16, height:16, borderRadius:"50%", background:"#fff", transition:"all 0.2s" }} />
+                </button>
+                <button onClick={()=>remove(r.id)} style={{ ...btn("ghost", { padding:"4px 8px", fontSize:11, color:T.muted }) }}>✕</button>
+              </div>
+            </div>
+            <div style={{ fontFamily:"'DM Mono', monospace", fontSize:22, color: r.active ? T.accent : T.muted }}>{r.time}</div>
+            <div style={{ display:"flex", gap:4, marginTop:8, flexWrap:"wrap" }}>
+              {r.days.map(d => (
+                <span key={d} style={{ fontSize:10, padding:"2px 7px", borderRadius:5, background:"rgba(255,255,255,0.06)", color:T.muted }}>{d}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {adding ? (
+        <div style={card()}>
+          <div style={lbl(T.muted, { marginBottom:10 })}>New Reminder</div>
+          <input value={newLabel} onChange={e=>setNewLabel(e.target.value)} placeholder="Label (e.g. Morning Bio Session)"
+            style={{ width:"100%", background:"rgba(255,255,255,0.05)", border:`1px solid ${T.border}`, borderRadius:9,
+              padding:"10px 14px", color:T.text, fontSize:13, fontFamily:"Geist, sans-serif", marginBottom:10 }} />
+          <input type="time" value={newTime} onChange={e=>setNewTime(e.target.value)}
+            style={{ width:"100%", background:"rgba(255,255,255,0.05)", border:`1px solid ${T.border}`, borderRadius:9,
+              padding:"10px 14px", color:T.text, fontSize:13, fontFamily:"'DM Mono', monospace", marginBottom:12, colorScheme:"dark" }} />
+          <div style={{ display:"flex", gap:8 }}>
+            <button onClick={add} style={btn("primary", { flex:1 })}>Add Reminder</button>
+            <button onClick={()=>setAdding(false)} style={btn("outline", { flex:1 })}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <button onClick={()=>setAdding(true)} style={btn("ghost", { padding:"13px", width:"100%", border:`1px dashed ${T.border}` })}>
+          + Add Reminder
+        </button>
+      )}
+      <div style={{ ...card({ background:"#111213" }) }}>
+        <div style={lbl(T.muted, { marginBottom:6 })}>Save to Home Screen</div>
+        <div style={{ fontSize:12, color:T.muted, lineHeight:1.8 }}>
+          To use this as an app: tap the browser menu → <span style={{ color:T.text }}>"Add to Home Screen"</span> — works like a PWA!
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═══ WEAK TOPICS ═════════════════════════════════════════════════════════════
+function WeakTopics() {
+  const [topics, setTopics] = useLocalStorage("neet_weak", []);
+  const [input, setInput]   = useState("");
+  const [sub, setSub]       = useState("bio");
+  const [filter, setFilter] = useState("all");
+
+  const add = () => {
+    if (!input.trim()) return;
+    setTopics(ts => [...ts, { id:Date.now(), text:input.trim(), sub, resolved:false, date:new Date().toLocaleDateString("en-IN") }]);
+    setInput("");
+  };
+  const toggle  = id => setTopics(ts => ts.map(t => t.id===id ? {...t, resolved:!t.resolved} : t));
+  const remove  = id => setTopics(ts => ts.filter(t => t.id!==id));
+  const filtered = topics.filter(t => filter==="all" ? true : filter==="pending" ? !t.resolved : t.resolved);
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <SectionHeader title="Weak Topics" sub="Track what needs more attention" />
+      <div style={{ display:"flex", gap:8 }}>
+        {[
+          { label:"Total",    val:topics.length,                       color:T.muted },
+          { label:"Pending",  val:topics.filter(t=>!t.resolved).length, color:T.danger },
+          { label:"Resolved", val:topics.filter(t=>t.resolved).length,  color:T.success },
+        ].map((s,i) => (
+          <div key={i} style={{ ...card({ flex:1, textAlign:"center", padding:"12px 8px" }) }}>
+            <div style={{ fontFamily:"'DM Mono', monospace", fontSize:24, color:s.color }}>{s.val}</div>
+            <div style={lbl(T.muted, { marginTop:4 })}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+      <div style={card()}>
+        <div style={lbl(T.muted, { marginBottom:10 })}>Add Weak Topic</div>
+        <div style={{ display:"flex", gap:6, marginBottom:10 }}>
+          {Object.entries(SUBJECTS).map(([k,v]) => (
+            <button key={k} onClick={()=>setSub(k)} style={{ ...btn(sub===k ? "ghost" : "outline", { flex:1, padding:"7px 4px", fontSize:11 }),
+              background: sub===k ? v.bg : "transparent", color: sub===k ? v.color : T.muted,
+              border: sub===k ? `1px solid ${v.color}44` : `1px solid ${T.border}` }}>
+              {v.emoji} {v.name}
+            </button>
+          ))}
+        </div>
+        <div style={{ display:"flex", gap:8 }}>
+          <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&add()}
+            placeholder="e.g. Krebs Cycle, Nernst Equation…"
+            style={{ flex:1, background:"rgba(255,255,255,0.05)", border:`1px solid ${T.border}`, borderRadius:9,
+              padding:"10px 14px", color:T.text, fontSize:13, fontFamily:"'Geist', sans-serif" }} />
+          <button onClick={add} style={btn("primary")}>Add</button>
+        </div>
+      </div>
+      <div style={{ display:"flex", gap:6 }}>
+        {["all","pending","resolved"].map(f => (
+          <button key={f} onClick={()=>setFilter(f)} style={{ ...btn(filter===f ? "ghost" : "outline", { textTransform:"capitalize", padding:"6px 14px", fontSize:12 }),
+            background: filter===f ? "rgba(255,255,255,0.09)" : "transparent",
+            color: filter===f ? T.text : T.muted }}>
+            {f}
+          </button>
+        ))}
+      </div>
+      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+        {filtered.length === 0 && (
+          <div style={{ textAlign:"center", color:T.muted, padding:"30px 0", fontSize:13 }}>
+            {filter==="resolved" ? "No resolved topics yet." : "No weak topics — you're doing great!"}
+          </div>
+        )}
+        {filtered.map(t => (
+          <div key={t.id} style={{ ...card({ padding:"13px 14px", display:"flex", alignItems:"center", gap:12,
+            opacity: t.resolved ? 0.55 : 1, border:`1px solid ${SUBJECTS[t.sub]?.color ? SUBJECTS[t.sub].color+"22" : T.border}` }) }}>
+            <div style={{ width:20, height:20, borderRadius:6, flexShrink:0, cursor:"pointer",
+              border:`1.5px solid ${t.resolved ? T.success : T.danger}`,
+              background: t.resolved ? T.success : "transparent",
+              display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontSize:11 }}
+              onClick={()=>toggle(t.id)}>
+              {t.resolved ? "✓" : ""}
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:13, color: t.resolved ? T.muted : T.text, textDecoration: t.resolved ? "line-through" : "none" }}>{t.text}</div>
+              <div style={{ fontSize:11, color:SUBJECTS[t.sub]?.color || T.muted, marginTop:2 }}>
+                {SUBJECTS[t.sub]?.emoji} {SUBJECTS[t.sub]?.name} · {t.date}
+              </div>
+            </div>
+            <button onClick={()=>remove(t.id)} style={{ ...btn("ghost", { padding:"4px 8px", fontSize:11, color:T.muted }) }}>✕</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ═══ JOURNAL ═════════════════════════════════════════════════════════════════
+function Journal() {
+  const [entries, setEntries] = useLocalStorage("neet_journal", []);
+  const [text, setText]       = useState("");
+  const [mood, setMood]       = useState("😐");
+  const [view, setView]       = useState("write");
+  const MOODS = ["😞","😐","🙂","😊","🔥"];
+
+  const save = () => {
+    if (!text.trim()) return;
+    setEntries(es => [{
+      id: Date.now(), text:text.trim(), mood,
+      date: new Date().toLocaleDateString("en-IN", { weekday:"short", day:"numeric", month:"short" }),
+      day: getCurrentDay(),
+    }, ...es]);
+    setText(""); setMood("😐");
+  };
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }} className="fade-up">
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+        <SectionHeader title="Study Journal" sub="Reflect, note, and track your mindset" />
+        <div style={{ display:"flex", gap:6 }}>
+          {["write","history"].map(v => (
+            <button key={v} onClick={()=>setView(v)} style={{ ...btn(view===v ? "ghost" : "outline", { padding:"6px 12px", fontSize:12, textTransform:"capitalize" }),
+              background: view===v ? "rgba(255,255,255,0.09)" : "transparent",
+              color: view===v ? T.text : T.muted }}>
+              {v}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === "write" && (
+        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+          <div style={card()}>
+            <div style={lbl(T.muted, { marginBottom:10 })}>Day {getCurrentDay()} — How did it go?</div>
+            <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+              {MOODS.map(m => (
+                <button key={m} onClick={()=>setMood(m)} style={{
+                  flex:1, padding:"10px 0", borderRadius:10, border:`1px solid ${mood===m ? T.accent : T.border}`,
+                  background: mood===m ? T.accentBg : "transparent", fontSize:20, cursor:"pointer",
+                }}>{m}</button>
+              ))}
+            </div>
+            <textarea value={text} onChange={e=>setText(e.target.value)}
+              placeholder={"What did you study today?\nWhat was difficult?\nWhat clicked well?\nGoal for tomorrow…"}
+              rows={6}
+              style={{ width:"100%", background:"rgba(255,255,255,0.04)", border:`1px solid ${T.border}`, borderRadius:10,
+                padding:"12px 14px", color:T.text, fontSize:13, fontFamily:"'Geist', sans-serif", lineHeight:1.8, resize:"none" }} />
+            <button onClick={save} style={{ ...btn("primary", { width:"100%", padding:12, marginTop:10, fontSize:14 }) }}>
+              Save Entry
+            </button>
+          </div>
+        </div>
+      )}
+      {view === "history" && (
+        <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+          {entries.length === 0 && (
+            <div style={{ textAlign:"center", color:T.muted, padding:"30px 0", fontSize:13 }}>No journal entries yet. Write your first one!</div>
+          )}
+          {entries.map(e => (
+            <div key={e.id} style={card({ padding:"15px 16px" })}>
+              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+                <div style={{ fontSize:11, color:T.muted }}>{e.date} · Day {e.day}</div>
+                <div style={{ fontSize:18 }}>{e.mood}</div>
+              </div>
+              <div style={{ fontSize:13, color:T.text, lineHeight:1.7, whiteSpace:"pre-wrap" }}>{e.text}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══ AI TUTOR ════════════════════════════════════════════════════════════════
+function AITutor() {
+  const [msgs, setMsgs] = useState([
+    { role:"assistant", text:"Hello! I'm your NEET AI Tutor.\n\nAsk me any doubt in Biology, Chemistry, or Physics. I'll explain concepts clearly with NCERT context and exam tips." }
+  ]);
+  const [input, setInput]   = useState("");
+  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef(null);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior:"smooth" }); }, [msgs]);
+
+  const QUICK = [
+    "Explain Krebs cycle simply",
+    "What is Nernst equation?",
+    "Difference: Mitosis vs Meiosis",
+    "p-Block memory tricks",
+    "How to score 300+ in NEET?",
+  ];
+
+  const send = async (customMsg) => {
+    const userMsg = (customMsg || input).trim();
+    if (!userMsg || loading) return;
+    setInput("");
+    setMsgs(m => [...m, { role:"user", text:userMsg }]);
+    setLoading(true);
+    try {
+      const history = msgs.map(m => ({ role:m.role, content:m.text }));
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({
+          model:"claude-sonnet-4-20250514",
+          max_tokens:1000,
+          system:`You are an expert NEET 2026 exam tutor for Indian students (exam date: June 21, 2026).
+You cover Biology, Chemistry, and Physics from Class 11+12 NCERT.
+Style: Clear and concise — mobile-friendly, no long walls of text. Use NCERT as primary reference. Mention when a concept was tested in NEET. Give memory tricks where helpful. Use numbered steps or short bullet points when listing multiple things. Encourage the student occasionally.`,
+          messages:[...history, { role:"user", content:userMsg }],
+        }),
+      });
+      const data = await res.json();
+      const reply = data.content?.map(c=>c.text).join("") || "Sorry, couldn't get a response. Try again.";
+      setMsgs(m => [...m, { role:"assistant", text:reply }]);
+    } catch {
+      setMsgs(m => [...m, { role:"assistant", text:"Network error. Check your connection and try again." }]);
+    }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", height:520 }}>
+      <div style={{ flex:1, overflowY:"auto", display:"flex", flexDirection:"column", gap:10, paddingBottom:8 }}>
+        {msgs.map((m,i) => (
+          <div key={i} style={{ display:"flex", justifyContent: m.role==="user" ? "flex-end" : "flex-start" }}>
+            <div style={{
+              maxWidth:"88%", padding:"11px 15px",
+              borderRadius: m.role==="user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+              background: m.role==="user" ? "#1d2b42" : T.surface,
+              border: m.role==="assistant" ? `1px solid ${T.border}` : "none",
+              fontSize:13, color:T.text, lineHeight:1.75, whiteSpace:"pre-wrap", fontFamily:"'Geist', sans-serif",
+            }}>{m.text}</div>
+          </div>
+        ))}
+        {loading && (
+          <div style={{ display:"flex", gap:5, padding:"11px 15px", width:60 }}>
+            {[0,1,2].map(i => <div key={i} style={{ width:7, height:7, borderRadius:"50%", background:T.muted, animation:`pulse 1s ${i*0.2}s infinite` }} />)}
+          </div>
+        )}
+        <div ref={bottomRef} />
+      </div>
+      {msgs.length <= 1 && (
+        <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:10 }}>
+          {QUICK.map((q,i) => (
+            <button key={i} onClick={()=>send(q)} style={{
+              padding:"6px 11px", borderRadius:20, border:`1px solid ${T.border}`,
+              background:"rgba(255,255,255,0.04)", color:T.muted, fontSize:11, cursor:"pointer", fontFamily:"'Geist', sans-serif",
+            }}>{q}</button>
+          ))}
+        </div>
+      )}
+      <div style={{ display:"flex", gap:8 }}>
+        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()}
+          placeholder="Ask a NEET doubt…"
+          style={{ flex:1, padding:"11px 15px", borderRadius:25, border:`1px solid ${T.border}`,
+            background:"rgba(255,255,255,0.05)", color:T.text, fontSize:13, fontFamily:"'Geist', sans-serif" }} />
+        <button onClick={()=>send()} disabled={loading} style={{
+          width:42, height:42, borderRadius:"50%", border:"none", cursor: loading ? "not-allowed" : "pointer",
+          background: loading ? "rgba(255,255,255,0.05)" : T.accent, color:"#0e0f11",
+          fontSize:16, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0,
+        }}>→</button>
+      </div>
+    </div>
+  );
+}
+
+// ═══ MAIN APP ════════════════════════════════════════════════════════════════
+function App() {
+  const [tab, setTab]         = useState("home");
+  const [progress, setProgress] = useLocalStorage("neet_progress", {});
+  const [streak, setStreak]     = useLocalStorage("neet_streak", 0);
+  const [lastStudy, setLastStudy] = useLocalStorage("neet_last_study", null);
+
+  useEffect(() => {
+    const today = todayStr();
+    if (lastStudy !== today) {
+      const yesterday = new Date(Date.now()-86400000).toDateString();
+      setStreak(s => lastStudy===yesterday ? s+1 : 0);
+      setLastStudy(today);
+    }
+  }, []);
+
+  const TABS = [
+    { id:"home",    icon:"⊞",  label:"Home" },
+    { id:"plan",    icon:"◫",  label:"Plan" },
+    { id:"res",     icon:"▶",  label:"Resources" },
+    { id:"weak",    icon:"◎",  label:"Weak" },
+    { id:"remind",  icon:"◷",  label:"Alerts" },
+    { id:"journal", icon:"✎",  label:"Journal" },
+    { id:"ai",      icon:"⬡",  label:"AI Tutor" },
+  ];
+
+  return (
+    <div style={{ minHeight:"100vh", background:T.bg, fontFamily:"'Geist', sans-serif", maxWidth:430, margin:"0 auto", display:"flex", flexDirection:"column", color:T.text }}>
+      {/* Header */}
+      <div style={{ background:"rgba(14,15,17,0.97)", borderBottom:`1px solid ${T.border}`, padding:"14px 20px 11px", position:"sticky", top:0, zIndex:100, backdropFilter:"blur(20px)" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <div>
+            <div style={{ fontFamily:"'Instrument Serif', serif", fontSize:17, color:T.text, fontWeight:400, letterSpacing:"-0.01em" }}>NEET 2026</div>
+            <div style={{ fontSize:10, color:T.muted, marginTop:1 }}>Day {getCurrentDay()} of 37 · {getDaysLeft()} days left</div>
+          </div>
+          <div style={{ background:T.accentBg, border:`1px solid rgba(201,169,110,0.25)`, borderRadius:20, padding:"4px 12px", fontSize:11, color:T.accent, fontWeight:600, fontFamily:"'DM Mono', monospace" }}>
+            🔥 {streak}d
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div style={{ flex:1, overflowY:"auto", padding:"20px 16px 92px" }}>
+        {tab==="home"    && <Dashboard   progress={progress} streak={streak} />}
+        {tab==="plan"    && <DailyPlanner progress={progress} setProgress={setProgress} />}
+        {tab==="res"     && <Resources />}
+        {tab==="weak"    && <WeakTopics />}
+        {tab==="remind"  && <Reminders />}
+        {tab==="journal" && <Journal />}
+        {tab==="ai"      && <AITutor />}
+      </div>
+
+      {/* Bottom Nav */}
+      <div style={{
+        position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)",
+        width:"100%", maxWidth:430,
+        background:"rgba(14,15,17,0.97)", borderTop:`1px solid ${T.border}`,
+        display:"flex", padding:"6px 0 10px", backdropFilter:"blur(20px)", zIndex:100,
+      }}>
+        {TABS.map(t => (
+          <button key={t.id} onClick={()=>setTab(t.id)} style={{
+            flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:3,
+            border:"none", background:"transparent", cursor:"pointer", padding:"5px 0",
+          }}>
+            <div style={{
+              fontSize:16, width:34, height:28, display:"flex", alignItems:"center", justifyContent:"center",
+              borderRadius:8, transition:"all 0.15s",
+              background: tab===t.id ? T.accentBg : "transparent",
+              color: tab===t.id ? T.accent : T.muted,
+            }}>{t.icon}</div>
+            <div style={{ fontSize:9, fontWeight: tab===t.id ? 600 : 400, color: tab===t.id ? T.accent : T.muted, fontFamily:"'Geist', sans-serif", letterSpacing:"0.02em" }}>{t.label}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
